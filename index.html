@@ -50,10 +50,15 @@ html,body{margin:0;height:100%;background:#000}
 <script src="js-dos/js-dos.js" defer></script>
 <script>
 // Some embedded browsers cannot capture the mouse; clicks then go straight through.
-let lockFailed = false;
-document.addEventListener("pointerlockerror", () => {
-  lockFailed = true;
-  document.body.classList.add("no-capture");
+// Browsers that can may still refuse briefly, for example right after Esc.
+let lockFailed = false, lockWorks = false;
+function setLockFailed(failed) {
+  lockFailed = failed;
+  document.body.classList.toggle("no-capture", failed);
+}
+document.addEventListener("pointerlockerror", () => { if (!lockWorks) setLockFailed(true); });
+document.addEventListener("pointerlockchange", () => {
+  if (document.pointerLockElement) { lockWorks = true; setLockFailed(false); }
 });
 
 addEventListener("DOMContentLoaded", () => {

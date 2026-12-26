@@ -1,6 +1,6 @@
 // Keeps CHAOS available offline and makes repeat visits instant.
 // Change VERSION whenever any file listed below changes.
-const VERSION = "chaos-2";
+const VERSION = "chaos-3";
 const FILES = [
   "./", "chaos.jsdos?v=2", "js-dos/js-dos.js", "js-dos/js-dos.css",
   "js-dos/emulators/emulators.js", "js-dos/emulators/wdosbox.js",
