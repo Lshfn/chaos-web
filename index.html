@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Only this site may be contacted: blocks js-dos's cloud/telemetry calls. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' blob: 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: data:">
+<title>CHAOS: The Software (1991) in your browser</title>
+<meta name="description" content="Run the 1991 DOS program James Gleick's CHAOS: The Software in a browser: Mandelbrot sets, strange attractors, fractal landscapes, cellular automata.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%230000a8' d='M0 0h16v16H0z'/%3E%3Ccircle cx='9.5' cy='8' r='4' fill='%23fc5454'/%3E%3Ccircle cx='4' cy='8' r='2' fill='%23fcfc54'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="js-dos/js-dos.css">
+<link rel="preload" as="fetch" crossorigin href="chaos.jsdos?v=2">
+<link rel="preload" as="fetch" crossorigin href="js-dos/emulators/wdosbox.wasm">
+<link rel="preload" as="fetch" crossorigin href="js-dos/emulators/wlibzip.wasm">
+<style>
+html,body{margin:0;height:100%;background:#000}
+#dos{width:100vw;height:100vh;height:100dvh}
+.no-capture .pointer-events-none.bg-black\/70{display:none}
+#intro{position:fixed;inset:0;z-index:10;overflow:auto;display:grid;place-items:center;padding:24px 16px;box-sizing:border-box;background:#000;color:#ddd;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace}
+#intro main{max-width:600px;width:100%}
+#intro h1{margin:0;font:400 clamp(56px,16vw,112px)/1 Georgia,"Times New Roman",serif;color:#fff}
+#intro .sub{margin:4px 0 24px;padding:6px 0;border:solid #fff;border-width:3px 0;color:#ff6b6b;font:clamp(18px,5vw,30px)/1.2 Georgia,serif}
+#intro p{margin:0 0 16px}
+#intro ul{list-style:none;margin:0 0 24px;padding:0}
+#intro li{margin:4px 0}
+#intro kbd{display:inline-block;padding:0 7px;background:#555;color:#fff;border:2px solid;border-color:#ddd #222 #222 #ddd;font:inherit}
+#intro button{width:100%;padding:12px;margin:0 0 24px;background:#0000a8;color:#fff;border:3px solid;border-color:#ddd #555 #555 #ddd;font:inherit;font-size:20px;cursor:pointer}
+#intro button:hover{background:#a80000}
+#intro button:focus-visible,#intro a:focus-visible{outline:3px solid #fcfc54;outline-offset:3px}
+#intro small{display:block;font-size:13px;color:#aaa}
+#intro a{color:#8ab4ff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="intro"><main>
+  <h1>CHAOS</h1>
+  <p class="sub">The Software, 1991</p>
+  <p>The DOS companion to James Gleick's book <i>Chaos</i>, running in your browser.</p>
+  <button id="start" autofocus>Start</button>
+  <ul>
+    <li><kbd>1</kbd>–<kbd>6</kbd> open a module from the menu</li>
+    <li><kbd>Alt</kbd>+<kbd>X</kbd> then <kbd>Y</kbd> leave a module (Option+X on a Mac)</li>
+    <li><kbd>F1</kbd> help inside a module</li>
+    <li>Click the picture to use the mouse, <kbd>Esc</kbd> to release it</li>
+  </ul>
+  <small>Written by Josh Gordon, Rudy Rucker and John Walker for Autodesk; released by its authors under the GNU GPL v3 (<a href="https://github.com/rudyrucker/chaos">original source and manual</a>). Runs on <a href="https://js-dos.com">js-dos</a> and DOSBox, GPL v2. An unofficial web version, best on a computer with a keyboard and mouse.</small>
+</main></div>
+<div id="dos"></div>
+<script src="js-dos/js-dos.js" defer></script>
+<script>
+// Some embedded browsers cannot capture the mouse; clicks then go straight through.
+let lockFailed = false;
+document.addEventListener("pointerlockerror", () => {
+  lockFailed = true;
+  document.body.classList.add("no-capture");
+});
+
+addEventListener("DOMContentLoaded", () => {
+  document.getElementById("start").addEventListener("click", startChaos, { once: true });
+});
+
+function startChaos() {
+  document.getElementById("intro").hidden = true;
+  Dos(document.getElementById("dos"), {
+    // js-dos saves its own copy per URL, so raise v whenever chaos.jsdos changes.
+    url: "chaos.jsdos?v=2",
+    pathPrefix: "js-dos/emulators/",
+    autoStart: true,
+    backend: "dosbox",
+    mouseCapture: true,
+    noCloud: true,
+    renderAspect: "4/3",
+    onEvent: (event, dos) => {
+      if (event !== "ci-ready") return;
+      window.chaosDos = dos;
+      // The click that captures the mouse should not also press a button in CHAOS.
+      const send = dos.sendMouseButton.bind(dos);
+      const held = new Set();
+      dos.sendMouseButton = (button, pressed) => {
+        if (pressed) {
+          if (!document.pointerLockElement && !lockFailed) return;
+          held.add(button);
+        } else if (!held.delete(button)) return;
+        send(button, pressed);
+      };
+    }
+  });
+}
+
+if ("serviceWorker" in navigator) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
