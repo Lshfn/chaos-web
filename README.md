@@ -9,14 +9,6 @@ The 1991 DOS program *James Gleick's CHAOS: The Software*, by Josh Gordon, Rudy 
 - `F1` opens help inside a module.
 - Click the picture to use the mouse, and press `Esc` to release it.
 
-## Run it locally
-
-```bash
-python3 -m http.server 8765
-```
-
-Then open <http://localhost:8765>.
-
 ## What was changed
 
 The CHAOS files are the unmodified contents of `chaos_executable_v1_1.zip`. `chaos.jsdos` is a zip of those files plus:
